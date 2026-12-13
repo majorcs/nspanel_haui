@@ -42,7 +42,8 @@ entity as an entry to read its state there, and give an entry a **Value** templa
 entity does not state directly, such as `{{ state_attr('weather.home', 'pressure') }} hPa`. In portrait
 the top line is right-aligned beside the icon, so it grows towards the icon as it fills.
 
-The date line is drawn in capitals only, date and entries alike: `21°C  MONDAY, 01.01.`. Its box sits on
+The date line is drawn in capitals only, date and entries alike: `21°C  MONDAY, 01.01.`; in Hungarian it
+keeps its own case, `2026. július 13.`. Its box sits on
 the large text's own box — above the time in landscape, below it in portrait — and a lowercase letter
 reaches below its line, so a descender such as the tail of a `y` would be drawn into the time. The time
 keeps the case it is read in and is drawn at most in font 6 while it holds a lowercase letter, which

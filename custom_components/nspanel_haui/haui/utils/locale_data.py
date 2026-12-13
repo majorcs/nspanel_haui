@@ -20,6 +20,10 @@ DATE_DEFAULTS: dict[str, str] = {
     "hu_HU": "%Y. %B %-d.",
 }
 
+# The languages that write the clock's date line as it reads: Hungarian month and
+# weekday names are lower case, and their descenders end above the big time.
+MIXED_CASE_DATE_LOCALES: frozenset[str] = frozenset({"hu_HU"})
+
 # The clock shown when nothing is set: 24-hour, in every language.
 DEFAULT_TIME_FORMAT = "%H:%M"
 

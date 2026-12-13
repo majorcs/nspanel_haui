@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 
 from ..mapping.background import BACKGROUNDS, background_variant
 from ..mapping.descriptor import PageOption, _
+from ..utils.locale_data import MIXED_CASE_DATE_LOCALES
 from ..utils.text import TextBox, fit_line
 from ..utils.value import format_reading
 
@@ -157,6 +158,7 @@ def date_line(page: Any, text: str, card_box: CardBox, items: list[HAUIItem]) ->
 
     The line is drawn in capitals only, date and entries alike: its box overlaps the
     big time widget's, so a lowercase letter's descender would be drawn into the time.
+    The languages in ``MIXED_CASE_DATE_LOCALES`` keep their own case.
 
     Args:
         page: The page drawing the line.
@@ -165,7 +167,8 @@ def date_line(page: Any, text: str, card_box: CardBox, items: list[HAUIItem]) ->
         items: The panel's date entries, drawn before the date.
     """
     line = LineBox({orientation(page): card_box.font}, {orientation(page): card_box.box})
-    return entry_line(page, line, items, trail=text, upper=True)
+    upper = page.app.device.get_locale() not in MIXED_CASE_DATE_LOCALES
+    return entry_line(page, line, items, trail=text, upper=upper)
 
 
 if TYPE_CHECKING:

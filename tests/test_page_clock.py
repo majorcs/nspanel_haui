@@ -34,6 +34,11 @@ class _Device:
     device_info: dict = {}
     is_portrait = False
 
+    locale = "en_US"
+
+    def get_locale(self):
+        return self.locale
+
     def get(self, key, default=None):
         return {}.get(key, default)
 
@@ -426,3 +431,12 @@ def test_dark_display_keeps_the_clock_current(monkeypatch):
 
     assert updated == ["time", "weather"]
     assert page._card_timer == 0
+
+
+def test_the_hungarian_date_line_keeps_its_own_case(monkeypatch):
+    """Hungarian month names are lower case, so the line is not drawn in capitals."""
+    monkeypatch.setattr(_Device, "locale", "hu_HU")
+    monkeypatch.setattr(_Device, "format_date", lambda self, *_args: "2026. július 13.")
+    page = _show(monkeypatch, render_cards=True)
+
+    assert 'tDate.txt="2026. július 13."' in page.cmds
