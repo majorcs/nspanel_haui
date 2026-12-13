@@ -254,7 +254,7 @@ class QRPage(HAUIPage):
         self.set_component_text(self.COMPONENTS.q1_text, str(essid))
         self.set_component_text(self.COMPONENTS.q1_text_add, "")
         self.set_component_text(self.COMPONENTS.q2_icon, ICO_KEY)
-        self.set_component_text(self.COMPONENTS.q2_title, "Password")
+        self.set_component_text(self.COMPONENTS.q2_title, self.translate("Password"))
         password = self.option(panel, "password") or ""
         self.set_component_text(self.COMPONENTS.q2_text, str(password))
         self.set_component_text(self.COMPONENTS.q2_text_add, "")

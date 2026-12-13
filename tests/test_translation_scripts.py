@@ -115,6 +115,29 @@ def test_extract_finds_a_translate_call_wrapped_by_the_formatter(tmp_path):
     assert en["A sentence too long for one line"] == "A sentence too long for one line"
 
 
+def test_extract_finds_a_descriptor_string_however_it_is_wrapped(tmp_path):
+    repo = _repo(tmp_path)
+    (repo / "custom_components" / "nspanel_haui" / "page.py").write_text(
+        "DESCRIPTION = [\n"
+        "    _(\n"
+        '        "A description with a waiver comment"  # noqa: E501\n'
+        "    ),\n"
+        "    _(\n"
+        '        "A description split "\n'
+        '        "over two lines"\n'
+        "    ),\n"
+        "]\n"
+    )
+
+    result = _run(repo, "extract_translations.py")
+
+    assert result.returncode == 0, result.stderr
+    locale = repo / "custom_components" / "nspanel_haui" / "haui" / "locale"
+    en = json.loads((locale / "en.json").read_text(encoding="utf-8"))["text"]
+    assert "A description with a waiver comment" in en
+    assert "A description split over two lines" in en
+
+
 LOCALE = Path(__file__).parent.parent / "custom_components" / "nspanel_haui" / "haui" / "locale"
 
 

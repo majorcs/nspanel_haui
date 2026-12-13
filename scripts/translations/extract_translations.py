@@ -10,6 +10,7 @@ every language and an empty placeholder in the non-en ones.
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import os
 import re
@@ -26,11 +27,22 @@ OUTPUT_TRANSLATE = os.path.join(SCRIPT_DIR, "translate.json")
 # with its line-length waiver comment after it.
 PY_PATTERN = re.compile(r"\.translate\(\s*(['\"])(.*?)\1\s*(?:#[^\n]*\s*)?\)")
 
-# Match _("...") or _('...') — descriptor string marker
-PY_DESCRIPTOR_PATTERN = re.compile(r"(?<![.\w])_\((['\"])(.*?)\1\)")
-
 # Match bare t("...") calls in JS
 JS_PATTERN = re.compile(r"(?<![.\w])t\((['\"])(.*?)\1\)")
+
+
+def descriptor_strings(source: str) -> set[str]:
+    """The literals marked ``_("...")``, however the call is wrapped or the text is split."""
+    return {
+        node.args[0].value
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "_"
+        and node.args
+        and isinstance(node.args[0], ast.Constant)
+        and isinstance(node.args[0].value, str)
+    }
 
 
 def extract_python_strings() -> set[str]:
@@ -47,8 +59,7 @@ def extract_python_strings() -> set[str]:
                 continue
             for match in PY_PATTERN.finditer(contents):
                 strings.add(match.group(2))
-            for match in PY_DESCRIPTOR_PATTERN.finditer(contents):
-                strings.add(match.group(2))
+            strings |= descriptor_strings(contents)
     return strings
 
 
