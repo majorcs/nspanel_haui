@@ -12,7 +12,8 @@ from ..mapping.const import InternalItemType
 from ..mapping.descriptor import PageDescriptor, PageOption, _
 from ..mapping.icons import ICO_NEXT_PAGE, ICO_TOGGLE_OFF, ICO_TOGGLE_ON
 from ..utils.icon import get_icon, get_icon_name_by_action
-from ..utils.text import TextBox, fit_line, text_width
+from ..utils.text import TextBox, fit_line, has_glyphs, text_width
+from ..utils.value import UNRESOLVED_STATES, format_reading
 
 _NAME_BOXES = {
     "landscape": TextBox(220, 50, 2, 20),
@@ -28,15 +29,28 @@ _SLIDER_TEXT_BOXES = {
 }
 
 
-def _fit_with_suffix(text: str, font: int, box: TextBox, suffix: str) -> str:
-    """Fit text while reserving room for a suffix that must remain visible."""
+def _reading_texts(haui_item: HAUIItem, value: str, font: int) -> list[str]:
+    """A row's reading, preferred form first: with its unit, then the value alone.
+
+    A reading too wide for its cell loses its unit before it is cut, like a shortcut's
+    label. A state without a number (``unavailable``) has nothing to measure, and a unit
+    the font cannot draw (``€/kWh``) is left out.
+    """
+    unit = haui_item.get_reading_unit()
+    if haui_item.get_item_state() in UNRESOLVED_STATES or not has_glyphs(unit, font):
+        return [value]
+    return [format_reading(value, unit), value]
+
+
+def _fit_with_suffix(texts: list[str], font: int, box: TextBox, suffix: str) -> str:
+    """Fit the first of *texts* that shows whole beside a suffix that must stay visible."""
     room = TextBox(
         box.width - text_width(suffix, font),
         box.height,
         box.border,
         box.max_len - len(suffix.encode()),
     )
-    return f"{fit_line([text], font, room)}{suffix}"
+    return f"{fit_line(texts, font, room)}{suffix}"
 
 
 class RowPage(PagedItemsMixin, HAUIPage):
@@ -443,13 +457,14 @@ class RowPage(PagedItemsMixin, HAUIPage):
         return haui_item.is_stale(max_age)
 
     def _value_cell_text(self, haui_item: HAUIItem) -> str:
-        """Value text for a row cell, with a "…" suffix when stale."""
+        """Value text for a row cell with its unit, and a "…" suffix when stale."""
         text = haui_item.get_value()
+        texts = _reading_texts(haui_item, text, 1)
         orientation = "portrait" if self.app.device.is_portrait else "landscape"
         box = _VALUE_BOXES[orientation]
         if text and self._item_stale(haui_item):
-            return _fit_with_suffix(text, 1, box, " …")
-        return fit_line([text], 1, box)
+            return _fit_with_suffix(texts, 1, box, " …")
+        return fit_line(texts, 1, box)
 
     def _value_cell_color(self, haui_item: HAUIItem, fresh_key: str) -> int:
         """Cell colour: dimmed while stale, restored to *fresh_key* otherwise."""
@@ -496,7 +511,9 @@ class RowPage(PagedItemsMixin, HAUIPage):
             color = self.get_color("component_text")
         orientation = "portrait" if self.app.device.is_portrait else "landscape"
         box = _SLIDER_TEXT_BOXES[orientation]
-        text = _fit_with_suffix(text, 0, box, " …") if stale and text else fit_line([text], 0, box)
+        text = (
+            _fit_with_suffix([text], 0, box, " …") if stale and text else fit_line([text], 0, box)
+        )
         self.update_function_component(slider_txt.name, text=text, color=color)
 
     def update_item_cover(self, haui_item: HAUIItem, idx: int) -> None:

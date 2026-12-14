@@ -17,12 +17,18 @@ _COLORS = {"component_active": 1, "text_disabled": 2}
 
 
 class _Item:
-    def __init__(self, item_type, state, attrs=None):
+    def __init__(self, item_type, state, attrs=None, config=None):
         self.item_type = item_type
         self.state = state
         self.attrs = attrs or {}
+        self.config = config or {}
+        self.stale = False
 
     supports = HAUIItem.supports
+    get_reading_unit = HAUIItem.get_reading_unit
+
+    def get(self, key, default=None):
+        return self.config.get(key, default)
 
     def get_item_type(self):
         return self.item_type
@@ -37,10 +43,10 @@ class _Item:
         return f"translated:{self.state}"
 
     def is_stale(self, max_age):
-        return False
+        return self.stale
 
     def get_value(self):
-        return self.state
+        return self.config.get("value", self.state)
 
 
 def _row_page():
@@ -128,6 +134,42 @@ def test_long_row_value_is_shortened_to_fit_value_widget():
 
     assert page._value_cell_text(item).endswith("..")
     assert len(page._value_cell_text(item).encode()) <= 15
+
+
+@pytest.mark.parametrize(
+    ("state", "unit", "expected"),
+    [
+        ("576", "W", "576 W"),
+        ("66.0", "%", "66.0%"),
+        ("21.5", "°C", "21.5°C"),
+        ("12", "µg/m³", "12 µg/m³"),
+        ("on", None, "on"),
+        # no number, nothing to measure
+        ("unavailable", "W", "unavailable"),
+        ("unknown", "W", "unknown"),
+        # the display font has no euro sign
+        ("0.31", "€/kWh", "0.31"),
+        # too wide with its unit: the whole number wins
+        ("123456789.12", "kWh", "123456789.12"),
+    ],
+)
+def test_row_value_is_drawn_with_its_unit(state, unit, expected):
+    item = _Item("sensor", state, {"unit_of_measurement": unit})
+
+    assert _row_page()._value_cell_text(item) == expected
+
+
+def test_row_value_template_formats_its_own_unit():
+    item = _Item("sensor", "576", {"unit_of_measurement": "W"}, {"value": "0.58 kW"})
+
+    assert _row_page()._value_cell_text(item) == "0.58 kW"
+
+
+def test_stale_row_value_keeps_its_unit_before_the_mark():
+    item = _Item("sensor", "576", {"unit_of_measurement": "W"})
+    item.stale = True
+
+    assert _row_page()._value_cell_text(item) == "576 W …"
 
 
 # --- cover rows -------------------------------------------------------------

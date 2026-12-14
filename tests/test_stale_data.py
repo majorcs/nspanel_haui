@@ -76,6 +76,9 @@ class _StubItem:
         self._stale = stale
         self._value = value
 
+    def get_reading_unit(self):
+        return ""
+
     def get_value(self):
         return self._value
 
