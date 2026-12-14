@@ -51,7 +51,7 @@ simple switches, sensors and quick actions.
 
 | Entity type | Control |
 |-------------|---------|
-| `cover` | Open, stop and close buttons. Stop is only active while the cover moves. |
+| `cover` | Open, stop and close buttons. Open is inactive when the cover is fully open, close when it is fully closed, and stop is only active while it moves. |
 | `number`, `input_number` | A slider. Releasing it sets the value. |
 | `switch`, `input_boolean`, `automation`, `light` | A toggle |
 | `button`, `input_button`, `scene`, `script`, `lock`, `vacuum` | A button |

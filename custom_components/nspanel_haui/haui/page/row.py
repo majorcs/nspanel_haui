@@ -521,8 +521,17 @@ class RowPage(PagedItemsMixin, HAUIPage):
         item_state = haui_item.get_item_state()
         pos = haui_item.get_item_attr("current_position")
         device_class = haui_item.get_item_attr("device_class")
-        can_open = pos != 100 and not (item_state == "open" and pos == "disable")
-        can_close = pos != 0 and not (item_state == "closed" and pos == "disable")
+        if haui_item.get_item_attr("assumed_state"):
+            # the state is a guess, so either way may be the one that is needed
+            can_open = can_close = True
+        elif pos is None:
+            # covers without position support, like most garage doors, only report
+            # open/closed
+            can_open = item_state != "open"
+            can_close = item_state != "closed"
+        else:
+            can_open = pos != 100
+            can_close = pos != 0
         # a missing entity has no attributes, so it supports no features
         for name, flag, action, usable in (
             ("btn_up", CoverFeatures.OPEN, "open", can_open),
@@ -541,6 +550,7 @@ class RowPage(PagedItemsMixin, HAUIPage):
                 button.name,
                 visible=True,
                 text=icon,
+                touch=supported and usable,
                 **self.button_color_args(supported and usable),
             )
 

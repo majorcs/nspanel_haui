@@ -205,6 +205,33 @@ def test_cover_stop_enabled_only_while_moving(state, position, stop_enabled):
     assert _button_color(page, "r1BtnStop") == expected
 
 
+@pytest.mark.parametrize(
+    ("state", "attrs", "up", "down"),
+    [
+        # a garage door reports no position
+        ("closed", {}, True, False),
+        ("open", {}, False, True),
+        ("opening", {}, True, True),
+        ("closed", {"current_position": 0}, True, False),
+        ("open", {"current_position": 40}, True, True),
+        ("open", {"current_position": 100}, False, True),
+        # a guessed state rules neither way out
+        ("closed", {"assumed_state": True}, True, True),
+    ],
+)
+def test_cover_offers_only_the_ways_it_can_still_move(state, attrs, up, down):
+    page = _row_page()
+    features = CoverFeatures.OPEN | CoverFeatures.CLOSE
+    item = _Item("cover", state, {"supported_features": features, **attrs})
+
+    page.update_item_cover(item, 1)
+
+    for name, active in (("r1BtnUp", up), ("r1BtnDown", down)):
+        color = _COLORS["component_active"] if active else _COLORS["text_disabled"]
+        assert _button_color(page, name) == color
+        assert f"tsw {name},{int(active)}" in page.cmds
+
+
 def test_cover_with_missing_entity_renders_disabled_buttons():
     page = _row_page()
     item = _Item("cover", None)
