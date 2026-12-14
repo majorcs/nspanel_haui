@@ -232,6 +232,7 @@ class RowPage(PagedItemsMixin, HAUIPage):
 
     def render_panel(self, panel: HAUIPanel) -> None:
         self.set_title(panel.get_title())
+        self._align_values()
         self.set_row_entries()
 
     def entity_map_components(self) -> list[tuple[Component, HAUIItem]]:
@@ -248,6 +249,17 @@ class RowPage(PagedItemsMixin, HAUIPage):
         return result
 
     # misc
+
+    def _align_values(self) -> None:
+        """Line the values up on the right edge, the column the controls end in.
+
+        The HMI centres them, and a page load brings that back. In portrait a value has
+        a line of its own under the name and stays centred.
+        """
+        if self.app.device.is_portrait:
+            return
+        for idx in range(1, self.NUM_ROWS + 1):
+            self.send_cmd(f"{getattr(self.COMPONENTS, f'r{idx}_btn_txt').name}.xcen=2")
 
     def set_row_entries(self) -> None:
         # check if there are any listener active and cancel them

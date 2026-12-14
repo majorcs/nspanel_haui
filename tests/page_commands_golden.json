@@ -2693,6 +2693,11 @@
    "vis r5BtnStop,0",
    "vis r5Toggle,0",
    "tTitle.txt=\"Row\"",
+   "r1BtnText.xcen=2",
+   "r2BtnText.xcen=2",
+   "r3BtnText.xcen=2",
+   "r4BtnText.xcen=2",
+   "r5BtnText.xcen=2",
    "r1Name.txt=\"Shutter\"",
    "r1Icon.txt=\"\ue5d5\"",
    "r1Icon.pco=17299",
@@ -2913,10 +2918,10 @@
    "switch.d:all"
   ],
   "steps": [
-   157,
-   189,
-   232,
-   256
+   162,
+   194,
+   237,
+   261
   ]
  },
  "row_cover_rows": {
@@ -3091,6 +3096,11 @@
    "vis r5Slider,0",
    "vis r5SliderTxt,0",
    "tTitle.txt=\"Row\"",
+   "r1BtnText.xcen=2",
+   "r2BtnText.xcen=2",
+   "r3BtnText.xcen=2",
+   "r4BtnText.xcen=2",
+   "r5BtnText.xcen=2",
    "r1Name.txt=\"Shutter\"",
    "r1Icon.txt=\"\ue5d5\"",
    "r1Icon.pco=17299",

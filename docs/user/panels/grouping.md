@@ -61,7 +61,8 @@ simple switches, sensors and quick actions.
   you were on.
 - A value shown as text has the unit its entity reports, `576 W` or `21.5°C`, and loses the unit before it
   is cut. A unit the display font cannot draw, such as `€/kWh`, is left out. A **Value** template formats
-  its own text, so no unit is added to it, and a slider shows its number alone.
+  its own text, so no unit is added to it, and a slider shows its number alone. In landscape the values
+  line up on the right.
 - A name or value that is too long is cut and ends in `..`. While a `number` entity is unavailable, its
   state is shown next to the slider instead of a value.
 - With the device setting [stale data threshold](../editor/device.md#advanced), a value that has not

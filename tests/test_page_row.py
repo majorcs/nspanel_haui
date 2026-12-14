@@ -172,6 +172,19 @@ def test_stale_row_value_keeps_its_unit_before_the_mark():
     assert _row_page()._value_cell_text(item) == "576 W …"
 
 
+@pytest.mark.parametrize("portrait", [False, True])
+def test_row_values_line_up_on_the_right_in_landscape(portrait):
+    page = _row_page()
+    page.app.device.is_portrait = portrait
+    page.set_title = lambda _title: None
+    page.set_row_entries = lambda: None
+
+    page.render_panel(types.SimpleNamespace(get_title=lambda: "Status"))
+
+    expected = [] if portrait else [f"r{idx}BtnText.xcen=2" for idx in range(1, 6)]
+    assert page.cmds == expected
+
+
 # --- cover rows -------------------------------------------------------------
 
 _ALL_COVER_FEATURES = CoverFeatures.OPEN | CoverFeatures.CLOSE | CoverFeatures.STOP
