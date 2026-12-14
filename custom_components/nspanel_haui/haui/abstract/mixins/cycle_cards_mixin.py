@@ -313,6 +313,9 @@ class CycleCardsMixin:
             self._time_font = font
         self.update_function_component(t_time.name, text=main_text)
         self.update_function_component(t_date.name, text=self._sub_line(sub_text, date_box))
+        # The big text's box covers the date line's, so writing it erases the line, whose
+        # own text is only sent when it changed: draw it again last.
+        self.send_cmd(f"ref {t_date.name}")
         self.send_cmd(f"ref {getattr(self.COMPONENTS, self.ICON_COMPONENT).name}")
 
     def _sub_line(self, text: str, card_box: CardBox) -> str:

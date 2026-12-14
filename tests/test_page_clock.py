@@ -440,3 +440,15 @@ def test_the_hungarian_date_line_keeps_its_own_case(monkeypatch):
     page = _show(monkeypatch, render_cards=True)
 
     assert 'tDate.txt="2026. július 13."' in page.cmds
+
+
+def test_a_new_minute_draws_the_unchanged_date_again_after_the_time(monkeypatch):
+    """The time's box covers the date's: writing the time alone would erase the date."""
+    page = _show(monkeypatch, render_cards=True)
+    page.cmds.clear()
+    monkeypatch.setattr(_Device, "format_time", lambda self, *_args, **_kwargs: "12:01")
+
+    page._refresh_card(Card("time"))
+
+    assert not any(command.startswith("tDate.txt=") for command in page.cmds)
+    assert page.cmds.index("ref tDate") > page.cmds.index('tTime.txt="12:01"')
