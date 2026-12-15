@@ -249,7 +249,7 @@ export function renderColorField({ id, value, api = null, onChange, presetsOpen 
           <input type="color" aria-label=${t("Pick color")} .value=${colorHex || "#000000"}
             @input=${(event) => pick(event.target.value)} />
         </span>
-        <input id=${id} class="haui-input" aria-label=${label ?? nothing} .value=${colorFieldText(value)}
+        <input autocomplete="off" id=${id} class="haui-input" aria-label=${label ?? nothing} .value=${colorFieldText(value)}
           @input=${(event) => {
             const raw = event.target.value;
             if (api) scheduleTemplateRender(api, raw, `tp-${id}`, event.target);
@@ -543,7 +543,7 @@ export function renderIconPicker(id, value, api = null, onInput = null, { label 
           icon=${currentVal && !currentVal.startsWith("{") && !currentVal.startsWith("[") ? currentVal : "mdi:puzzle"}
           title=${currentVal || t("no icon selected")}
         ></ha-icon>
-        <input
+        <input autocomplete="off"
           id=${id}
           class="haui-input haui-icon-picker-input"
           aria-label=${label ?? nothing}

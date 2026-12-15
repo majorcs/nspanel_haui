@@ -219,7 +219,7 @@ class PanelEditor extends HauiDialog {
           ${renderField({
             id: 'fld-title',
             label: t('Panel title'),
-            control: html`<input id="fld-title" name="title" class="haui-input"
+            control: html`<input autocomplete="off" id="fld-title" name="title" class="haui-input"
               .value=${ep.data.title || ''}
               @input=${(event) => this._setPanelValue('title', event.target.value)} />`,
             hint: t('Title shown on the panel header. Falls back to the panel type name if left empty.'),
@@ -254,7 +254,7 @@ class PanelEditor extends HauiDialog {
               ${sysPanel ? nothing : renderField({
                 id: 'fld-key',
                 label: t('Panel key'),
-                control: html`<input id="fld-key" name="key" class="haui-input"
+                control: html`<input autocomplete="off" id="fld-key" name="key" class="haui-input"
                   aria-invalid=${errors.has('fld-key') ? 'true' : nothing}
                   aria-describedby=${errors.has('fld-key') ? 'fld-key-error' : nothing}
                   .value=${ep.data.key || ''}
@@ -268,7 +268,7 @@ class PanelEditor extends HauiDialog {
               ${renderField({
                 id: 'fld-unlock-code',
                 label: t('Panel pin'),
-                control: html`<input id="fld-unlock-code" name="unlock_code" type="password"
+                control: html`<input autocomplete="new-password" data-1p-ignore data-bwignore data-lpignore="true" id="fld-unlock-code" name="unlock_code" type="password"
                   inputmode="numeric" class="haui-input"
                   aria-invalid=${errors.has('fld-unlock-code') ? 'true' : nothing}
                   aria-describedby=${errors.has('fld-unlock-code') ? 'fld-unlock-code-error' : nothing}

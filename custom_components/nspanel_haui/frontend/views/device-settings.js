@@ -139,7 +139,7 @@ function formatSelectField(host, baseId, key, cfg, label, options, hint) {
     host.requestUpdate();
   });
   const customInput = isCustom || selectValue === CUSTOM ? html`
-    <input
+    <input autocomplete="off"
       id=${`${baseId}-custom`}
       class="haui-input"
       .value=${current}

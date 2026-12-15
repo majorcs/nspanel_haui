@@ -142,7 +142,7 @@ export function themeSelector({
       ${nameAction
         ? html`
             <div class="haui-theme-name">
-              <input
+              <input autocomplete="off"
                 type="text"
                 maxlength="64"
                 class="haui-input"

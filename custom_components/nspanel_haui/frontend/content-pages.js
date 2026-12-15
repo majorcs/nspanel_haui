@@ -131,7 +131,7 @@ export function renderContentPagesField(host, opt, currentValue) {
   const renderPicture = (entry, index, fieldId) => {
     const state = uploadState(index);
     return html`
-      <input
+      <input autocomplete="off"
         class="haui-input"
         id=${fieldId}
         type="text"
@@ -171,7 +171,7 @@ export function renderContentPagesField(host, opt, currentValue) {
       ? entry.size
       : DEFAULT_SIZE;
     return html`
-    <textarea
+    <textarea autocomplete="off"
       id=${fieldId}
       .value=${entry.text || ''}
       @input=${(e) => {

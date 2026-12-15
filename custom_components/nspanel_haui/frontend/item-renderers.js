@@ -169,7 +169,7 @@ function itemTextControl(host, { id, value, label, onInput }) {
   const text = formatFieldValue(value);
   const hasTpl = text.includes("{{");
   return html`
-    <input id=${id} class="haui-input" aria-label=${label ?? nothing} .value=${text}
+    <input autocomplete="off" id=${id} class="haui-input" aria-label=${label ?? nothing} .value=${text}
       @input=${(e) => {
         if (host.api) scheduleTemplateRender(host.api, e.target.value, `tp-${id}`, e.target);
         onInput(e.target.value);
@@ -370,7 +370,7 @@ export function renderListItemsField(host, opt, currentValue, id, options = {}) 
           return html`
             <div class="list-item-row">
               ${rem}
-              <input
+              <input autocomplete="off"
                 class="haui-input"
                 .value=${String(val != null ? val : "")}
                 @input=${(e) => {
@@ -699,7 +699,7 @@ function renderItemOptionField(host, opt, currentValue, perState = {}) {
       return html`
         <div class="haui-field">
           <label for=${id} title=${opt.description}>${opt.label}</label>
-          <input
+          <input autocomplete="off"
             id=${id}
             class="haui-input"
             .value=${String(val != null ? val : "")}
@@ -843,7 +843,7 @@ export function renderItemEditFields(host, descriptor) {
           }
           return html`
             <label for="item-entity" title=${`${info.label} — ${t("enter an entity ID, panel key, action name, or custom text")}`}>${info.label}</label>
-            <input
+            <input autocomplete="off"
               id="item-entity"
               class="haui-input"
               .value=${itemValue}
@@ -906,7 +906,7 @@ export function renderItemEditFields(host, descriptor) {
             id: `item-${f}`,
             label,
             hint,
-            control: html`<input
+            control: html`<input autocomplete="off"
               id="item-${f}"
               class="haui-input"
               .value=${formatFieldValue(ee.config?.[f])}
@@ -923,7 +923,7 @@ export function renderItemEditFields(host, descriptor) {
             ? html`
               <div class="haui-field">
                 <label for="item-service_data" title=${t("JSON object passed as service_data when calling the action. Keys are available as template variables in scripts.")}>${t("Action data")}</label>
-                <textarea
+                <textarea autocomplete="off"
                   id="item-service_data"
                   class="haui-w-full haui-item-service-data"
                   .value=${(() => {

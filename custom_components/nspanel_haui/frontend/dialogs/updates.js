@@ -478,7 +478,7 @@ class UpdatesSidebar extends HauiDialog {
         ${choice === 'url' ? html`
           <div class="haui-field">
             <label for="di-install-url">${t('Firmware OTA image URL')}</label>
-            <input
+            <input autocomplete="off"
               id="di-install-url"
               class="haui-input"
               type="url"
@@ -729,7 +729,7 @@ class UpdatesSidebar extends HauiDialog {
             id: 'update-firmware-manifest-url',
             label: t('Custom manifest URL'),
             className: 'haui-update-field',
-            control: html`<input id="update-firmware-manifest-url" class="haui-input" type="url"
+            control: html`<input autocomplete="off" id="update-firmware-manifest-url" class="haui-input" type="url"
               placeholder=${settingValue(settings, 'firmware_update_channel') === 'dev' ? '' : DEFAULT_FIRMWARE_MANIFEST_URL}
               .value=${String(settingValue(settings, 'firmware_manifest_url', ''))}
               @input=${(event) => setSetting(this, 'firmware_manifest_url', event.target.value.trim() || undefined, true)} />`,

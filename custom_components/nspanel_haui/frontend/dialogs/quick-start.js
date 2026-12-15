@@ -183,7 +183,7 @@ class QuickStartDialog extends HauiDialog {
         id: 'quick-start-essid',
         label: t('Network name'),
         hint: network,
-        control: html`<input id="quick-start-essid" class="haui-input" type="text"
+        control: html`<input autocomplete="off" id="quick-start-essid" class="haui-input" type="text"
           .value=${this.choices?.essid || ''}
           placeholder=${t('Your Wi-Fi network')}
           @input=${(event) => this._choose({ essid: event.target.value })} />`,
@@ -192,7 +192,7 @@ class QuickStartDialog extends HauiDialog {
         id: 'quick-start-password',
         label: t('Password'),
         hint: example,
-        control: html`<input id="quick-start-password" class="haui-input" type="password"
+        control: html`<input autocomplete="new-password" data-1p-ignore data-bwignore data-lpignore="true" id="quick-start-password" class="haui-input" type="password"
           .value=${this.choices?.password || ''}
           @input=${(event) => this._choose({ password: event.target.value })} />`,
       })}`;

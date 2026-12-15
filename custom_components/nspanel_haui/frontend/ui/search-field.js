@@ -15,7 +15,7 @@ import { icon } from './icon.js';
 export function searchField({ label, value, className, onInput, onKeyDown }) {
   return html`<label class=${`haui-search-field ${className}`}>
     ${icon('search')}
-    <input type="search" aria-label=${label} placeholder=${label} .value=${value}
+    <input autocomplete="off" type="search" aria-label=${label} placeholder=${label} .value=${value}
       @input=${(event) => onInput?.(event.currentTarget.value)} @keydown=${onKeyDown ?? nothing}>
   </label>`;
 }

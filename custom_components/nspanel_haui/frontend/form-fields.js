@@ -83,7 +83,7 @@ function templatePreview(host, id, val) {
 /** Text input; `parse` turns the raw text into the stored value. */
 function renderTextOption(host, opt, id, val, displayStr, parse) {
   const input = html`
-    <input
+    <input autocomplete="off"
       id=${id}
       class="haui-input"
       .value=${displayStr}
@@ -195,7 +195,7 @@ function renderSelectWithTemplate(host, opt, id, val, set) {
     )}
     ${isTemplate
       ? html`
-          <input
+          <input autocomplete="off"
             id=${tplId}
             class="haui-input template-input"
             .value=${String(val ?? "")}
@@ -274,7 +274,7 @@ function renderOptionControl(host, opt, currentValue) {
       // val may be an array of {item: "light.x"} dicts or plain strings.
       // Normalize to a newline-separated list of HA entity IDs for the textarea.
       return optionGroup(id, opt, html`
-        <textarea
+        <textarea autocomplete="off"
           id=${id}
           class="haui-w-full"
           .value=${Array.isArray(val)
