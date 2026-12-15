@@ -369,7 +369,7 @@ class RowPage(PagedItemsMixin, HAUIPage):
                     color_pressed=color_pressed,
                     back_color_pressed=back_color_pressed,
                 )
-                self.update_row_entry(idx)
+            self.update_row_entry(idx)
         else:
             for n in [
                 "ico",

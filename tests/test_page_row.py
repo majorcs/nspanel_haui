@@ -253,3 +253,18 @@ def test_cover_with_missing_entity_renders_disabled_buttons():
 
     for name in ["r1BtnUp", "r1BtnStop", "r1BtnDown"]:
         assert _button_color(page, name) == _COLORS["text_disabled"]
+
+
+@pytest.mark.parametrize("display_type", [None, "text", "toggle", "cover", "slider", "button"])
+def test_showing_a_row_draws_its_entry_once(display_type):
+    page = _row_page()
+    item = object()
+    drawn = []
+    page._active_items = {RowPage.COMPONENTS.r1_ovl: item}
+    page.update_function_component = lambda name, **kwargs: None
+    page.get_item_display_type = lambda _item: display_type
+    page.update_row_entry = drawn.append
+
+    page.set_row_entry(1)
+
+    assert drawn == [1]

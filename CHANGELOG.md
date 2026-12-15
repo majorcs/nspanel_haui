@@ -18,6 +18,11 @@ commit messages follow [Conventional Commits](https://www.conventionalcommits.or
   `xstr` onto the blank page, so it needs no display firmware change
   ([Classic](docs/user/panels/backgrounds.md#classic))
 
+### Fixed
+
+- Row: each row is drawn once per render instead of seven times, so its commands and any warning
+  about its item (such as an invalid colour) are no longer repeated
+
 ## [0.6.3] — 2026-12-10
 
 ### Added
