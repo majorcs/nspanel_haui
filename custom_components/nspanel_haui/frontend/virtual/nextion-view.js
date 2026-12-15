@@ -199,7 +199,16 @@ function renderWidget(comp, layout, ctx) {
   }
 }
 
-function renderDrawing(d, ctx) {
+/** A line of text `xstr` drew: the text widget's look, at the rectangle it named. */
+function renderXstr(d, layout, ctx) {
+  const style = box(d) + (d.sta === 1 ? `background:${color(d.bco)};` : '') + fontStyle(layout, d.font)
+    + `color:${color(d.pco)};justify-content:${ALIGN_X[d.xcen] || 'flex-start'};`
+    + `align-items:${ALIGN_Y[d.ycen] || 'flex-start'};text-align:${TEXT_ALIGN[d.xcen] || 'left'};white-space:pre;`;
+  return html`<div class="vp-widget vp-text" style=${style}><div class="vp-text-inner">${renderText(textSegments(d.text, ctx.iconName))}</div></div>`;
+}
+
+function renderDrawing(d, layout, ctx) {
+  if (d.kind === 'xstr') return renderXstr(d, layout, ctx);
   if (d.kind === 'xpic') {
     return html`<div class="vp-widget" style="left:${d.x}px;top:${d.y}px;width:${d.w}px;height:${d.h}px;background:url(${ctx.pictureUrl(d.pic)}) -${d.sx}px -${d.sy}px no-repeat;"></div>`;
   }
@@ -228,7 +237,7 @@ function renderDrawings(display, ctx) {
   for (let index = 0; index < drawings.length; index += 1) {
     const drawing = drawings[index];
     if (drawing.kind !== 'fill') {
-      parts.push({ node: renderDrawing(drawing, ctx) });
+      parts.push({ node: renderDrawing(drawing, display.layout, ctx) });
       continue;
     }
     const fills = [];

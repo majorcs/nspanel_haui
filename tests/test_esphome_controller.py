@@ -68,6 +68,25 @@ def test_drawing_keeps_its_place_after_the_picture_it_draws_on() -> None:
     assert ctrl.page_commands() == ["cirs 10,10,6,0", "p.pic=1", "cirs 20,20,6,0"]
 
 
+def test_text_drawn_again_into_its_rectangle_replaces_the_earlier_text() -> None:
+    # A clock redrawn every minute keeps one command per rectangle in the replay;
+    # the transparent copies beside it are rectangles of their own.
+    ctrl, _proxy = _controller()
+
+    for command in (
+        'xstr 0,0,100,40,5,1,0,1,1,1,"12:34"',
+        'xstr 1,0,100,40,5,1,0,1,1,3,"12:34"',
+        'xstr 0,0,100,40,5,1,0,1,1,1,"12:35"',
+        'xstr 1,0,100,40,5,1,0,1,1,3,"12:35"',
+    ):
+        ctrl.send_cmd("send_command", command, force=True)
+
+    assert ctrl.page_commands() == [
+        'xstr 0,0,100,40,5,1,0,1,1,1,"12:35"',
+        'xstr 1,0,100,40,5,1,0,1,1,3,"12:35"',
+    ]
+
+
 def test_a_page_switch_starts_the_record_over() -> None:
     ctrl, _proxy = _controller()
     ctrl.send_cmd("send_command", 'a.txt="1"')

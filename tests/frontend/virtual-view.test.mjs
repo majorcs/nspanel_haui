@@ -221,3 +221,24 @@ test('repainting a widget between fill runs keeps the surviving canvas pixels', 
   assert.equal(painted.findLast(r => r.x === 3 && r.y === 0)?.fill, color(2016));
   assert.equal(painted.findLast(r => r.x === 8 && r.y === 0)?.fill, color(63488));
 });
+
+test('text an xstr drew renders at its rectangle in its colours', () => {
+  const layout = JSON.parse(readFileSync(
+    new URL('../../custom_components/nspanel_haui/frontend/virtual/layout_landscape.json', import.meta.url),
+    'utf8',
+  ));
+  const display = new NextionDisplay(layout, {
+    scheduler: { every: () => 0, cancel: () => {} },
+    onChange: () => {},
+    onWarn: () => {},
+  });
+  display.gotoPage('blank');
+  display.exec('xstr 10,20,200,40,2,65535,0,0,1,1,"Hello, world"');
+  const container = render(renderDisplay(display, { iconName: () => null, pictureUrl: () => '' }));
+  const text = [...container.querySelectorAll('.vp-text')].find(el => el.textContent.includes('Hello, world'));
+  assert.ok(text, 'the text is rendered');
+  const style = text.getAttribute('style');
+  assert.match(style, /left: ?10px/);
+  assert.match(style, /top: ?20px/);
+  assert.match(style, /justify-content: ?flex-start/);
+});

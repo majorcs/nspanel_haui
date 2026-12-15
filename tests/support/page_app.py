@@ -125,6 +125,14 @@ class Device:
     def get_locale(self) -> str:
         return "en_US"
 
+    def format_time(self, value: Any = None, *, without_ampm: bool = False) -> str:
+        """The clock as the device draws it; a test that cares sets ``time``."""
+        return getattr(self, "time", "12:34")
+
+    def format_date(self, value: Any = None) -> str:
+        """The date in the device's own format; a test that cares sets ``date``."""
+        return getattr(self, "date", "12/15/2026")
+
 
 class DeviceConfig:
     """Two navigation panels, so a page gets its previous/next header buttons.
@@ -197,6 +205,8 @@ class PageApp:
         self.timers: dict[str, Any] = {}
         self.timer_cancels: list[str] = []
         self._timer_seq = 0
+        # blocking calls a test holds back to answer itself
+        self.off_worker: list[tuple[Any, tuple[Any, ...], Any]] = []
 
     def call_service(self, service: str, return_response: bool = False, **kwargs: Any) -> Any:
         """Record a service call made through the app, answering it when asked."""
@@ -204,6 +214,22 @@ class PageApp:
         if not return_response:
             return None
         return {"result": {"response": self.responses.get(service)}}
+
+    def submit_off_worker(self, fn: Any, *args: Any, on_done: Any = None) -> None:
+        """Run blocking work at once and hand its result back, as the worker would later.
+
+        A test that sets ``hold_off_worker`` keeps the call in ``off_worker`` instead,
+        to answer it itself.
+        """
+        if getattr(self, "hold_off_worker", False):
+            self.off_worker.append((fn, args, on_done))
+            return
+        try:
+            result, error = fn(*args), None
+        except Exception as exc:  # noqa: BLE001 - handed to on_done like the hub does
+            result, error = None, exc
+        if on_done is not None:
+            on_done(result, error)
 
     def config_entry_ids(self, domain: str) -> list[str]:
         return self.config_entries.get(domain, [])

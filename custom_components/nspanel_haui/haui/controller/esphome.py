@@ -950,6 +950,13 @@ class HAUIESPHomeController(HAUIBase):
 
 def command_target(command: str) -> str:
     """What a display command sets: a later command with the same target replaces it."""
+    if command.startswith("xstr "):
+        # A text drawn into the same rectangle the same way covers the earlier one:
+        # x, y, w, h and sta (``haui/utils/draw_text.py``) name it, not the text.
+        fields = command[5:].split(",", 10)
+        if len(fields) == 11:
+            return f"xstr {','.join(fields[:4])},{fields[9]}"
+        return command
     eq = command.find("=")
     if eq > 0:
         return command[:eq]

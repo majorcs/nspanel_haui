@@ -339,3 +339,26 @@ test('old colours do not accumulate indefinitely in a long-running picture', () 
   display.exec(updates);
   assert.deepEqual(display.drawings.filter(d => d.kind === 'fill').map(d => d.color), [0, 65535, 19999]);
 });
+
+test('xstr draws text into a rectangle; a solid one covers what it paints over', () => {
+  const { display } = makeDisplay();
+  display.gotoPage('blank');
+  display.exec([
+    'xstr 0,0,100,40,5,65535,0,1,1,1,"12:34"',
+    'xstr 1,0,100,40,5,65535,0,1,1,3,"12:34"',
+  ]);
+  assert.deepEqual(display.drawings.map(d => [d.kind, d.x, d.sta, d.text]), [
+    ['xstr', 0, 1, '12:34'],
+    ['xstr', 1, 3, '12:34'],
+  ]);
+  display.exec('xstr 0,0,100,40,5,65535,0,1,1,1,"12:35"');
+  assert.deepEqual(display.drawings.map(d => [d.x, d.text]), [[0, '12:35']],
+    'the solid rectangle covers both earlier drawings');
+});
+
+test('xstr text keeps commas, escaped quotes and icons', () => {
+  const { display } = makeDisplay();
+  display.gotoPage('blank');
+  display.exec('xstr 0,0,200,40,1,65535,0,0,1,1,"2026. december 15., \\"kedd\\" "');
+  assert.equal(display.drawings[0].text, '2026. december 15., "kedd" ');
+});

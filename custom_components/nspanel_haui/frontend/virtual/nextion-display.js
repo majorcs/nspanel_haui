@@ -318,7 +318,11 @@ export class NextionDisplay {
    */
   _clipFillsUnder(comp) {
     if (!this._draws(comp)) return;
-    const { x, y, w, h } = comp.attrs;
+    this._clipFillsIn(comp.attrs);
+  }
+
+  /** Split the fills under a rectangle a repaint covered around it. */
+  _clipFillsIn({ x, y, w, h }) {
     if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) return;
     const rect = { x, y, w, h };
     const next = [];
@@ -348,9 +352,13 @@ export class NextionDisplay {
    * is left as it is: this model has no clipped shape to keep of it.
    */
   _clipDrawingsUnder(comp) {
-    this._clipFillsUnder(comp);
     if (!this._draws(comp)) return;
-    const { x, y, w, h } = comp.attrs;
+    this._paintOver(comp.attrs);
+  }
+
+  /** What a repaint of a whole rectangle leaves of the drawings before it. */
+  _paintOver({ x, y, w, h }) {
+    this._clipFillsIn({ x, y, w, h });
     if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) return;
     this._discardDrawings(
       d => d.kind !== 'fill' && d.x >= x && d.x < x + w && d.y >= y && d.y < y + h,
@@ -393,6 +401,17 @@ export class NextionDisplay {
         const [x, y, w, h, sx, sy, pic] = args;
         this._discardDrawings(d => d.kind === 'xpic' && d.x === x && d.y === y && d.w === w && d.h === h);
         this.drawings.push({ kind: 'xpic', x, y, w, h, sx, sy, pic });
+        this._changed();
+        return;
+      }
+      case 'xstr': {
+        // `xstr x,y,w,h,font,pco,bco,xcen,ycen,sta,"text"`: a line of text drawn
+        // into a rectangle of the page. With `sta` 1 the rectangle is painted in
+        // `bco` first, so it covers what was drawn there like a widget repaint;
+        // with 3 only the glyphs are drawn, over what is there.
+        const [x, y, w, h, font, pco, bco, xcen, ycen, sta, text] = args;
+        if (sta === 1) this._paintOver({ x, y, w, h });
+        this.drawings.push({ kind: 'xstr', x, y, w, h, font, pco, bco, xcen, ycen, sta, text: String(text ?? '') });
         this._changed();
         return;
       }

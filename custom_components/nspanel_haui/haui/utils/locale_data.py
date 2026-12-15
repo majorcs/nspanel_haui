@@ -20,6 +20,17 @@ DATE_DEFAULTS: dict[str, str] = {
     "hu_HU": "%Y. %B %-d.",
 }
 
+# The date with its weekday, written out, for a page with a line of its own for it.
+LONG_DATE_DEFAULTS: dict[str, str] = {
+    "en_US": "%A, %B %-d, %Y",
+    "de_DE": "%A, %-d. %B %Y",
+    "nl_NL": "%A %-d %B %Y",
+    "pl_PL": "%A, %-d %B %Y",
+    "fr_FR": "%A %-d %B %Y",
+    "sk_SK": "%A, %-d. %B %Y",
+    "hu_HU": "%Y. %B %-d., %A",
+}
+
 # The languages that write the clock's date line as it reads: Hungarian month and
 # weekday names are lower case, and their descenders end above the big time.
 MIXED_CASE_DATE_LOCALES: frozenset[str] = frozenset({"hu_HU"})
@@ -41,6 +52,21 @@ def date_default(locale: str) -> str:
         KeyError: The locale is not one this build knows.
     """
     return DATE_DEFAULTS[locale]
+
+
+def long_date_default(locale: str) -> str:
+    """The date pattern with the weekday, written out, a locale suggests.
+
+    Args:
+        locale: One of ``LOCALE_OPTIONS``.
+
+    Returns:
+        str: The strftime pattern.
+
+    Raises:
+        KeyError: The locale is not one this build knows.
+    """
+    return LONG_DATE_DEFAULTS[locale]
 
 
 # Day names indexed by Python weekday (0=Monday, 6=Sunday)

@@ -164,8 +164,10 @@ class HAUIBase(HAUIConfigAccess):
         # Collapse repeated writes to the same target, keeping the last one;
         # other commands stay in place; ``vis`` dedups by component name.
         last_seen: dict[str, int] = {}
+        # A drawing command is never an assignment, whatever its text holds.
+        drawing = ("xstr ", "fill ", "cirs ", "xpic ")
         for i, cmd in enumerate(commands):
-            eq = cmd.find("=")
+            eq = -1 if cmd.startswith(drawing) else cmd.find("=")
             if eq <= 0:
                 if cmd.startswith("vis "):
                     comma = cmd.rfind(",")
@@ -175,7 +177,7 @@ class HAUIBase(HAUIConfigAccess):
             last_seen[cmd[:eq]] = i
         result: list[str] = []
         for i, cmd in enumerate(commands):
-            eq = cmd.find("=")
+            eq = -1 if cmd.startswith(drawing) else cmd.find("=")
             if eq <= 0:
                 if cmd.startswith("vis "):
                     comma = cmd.rfind(",")

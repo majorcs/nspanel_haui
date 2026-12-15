@@ -131,6 +131,15 @@ PANELS: list[dict[str, Any]] = [
         "date_items": [{"item": "sensor.hallway_humidity", "icon": "mdi:water-percent"}],
     },
     {
+        "type": "classic",
+        "key": "classic_0",
+        "title": "Classic",
+        "item": {"item": "weather.home"},
+        # the top bar's corners: an icon and a value each
+        "left_items": [{"item": "sensor.kitchen_temperature"}],
+        "right_items": [{"item": "sensor.hallway_humidity", "icon": "mdi:water-percent"}],
+    },
+    {
         "type": "clock",
         "key": "clock_0",
         "title": "Clock",

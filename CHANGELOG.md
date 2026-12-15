@@ -9,6 +9,15 @@ change.
 Releases are tagged `vX.Y.Z` and follow [Semantic Versioning](https://semver.org/);
 commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [Unreleased]
+
+### Added
+
+- Panels: **Classic**, the idle screen of the original NSPanel UI — a big clock, the date with its
+  weekday, the weather now and a four-day forecast, with two entries in each top corner — drawn with
+  `xstr` onto the blank page, so it needs no display firmware change
+  ([Classic](docs/user/panels/backgrounds.md#classic))
+
 ## [0.6.3] — 2026-12-10
 
 ### Added

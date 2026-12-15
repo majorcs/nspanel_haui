@@ -47,7 +47,13 @@ async def _async_render_service_responses(
     app: VirtualNSPanelHAUI, panel_config: dict[str, Any]
 ) -> dict[str, Any]:
     """Fetch response data used by a card before its page runs on the worker."""
-    if panel_config.get("type") != "weather" or not panel_config.get("forecast_type"):
+    # The weather page asks for the forecast its panel chose; the classic page always
+    # shows the daily one.
+    forecast_type = {
+        "weather": panel_config.get("forecast_type"),
+        "classic": "daily",
+    }.get(panel_config.get("type", ""))
+    if not forecast_type:
         return {}
 
     entity_id = panel_config.get("item")
@@ -68,7 +74,7 @@ async def _async_render_service_responses(
             app.hass.services.async_call(
                 "weather",
                 "get_forecasts",
-                service_data={"type": panel_config["forecast_type"]},
+                service_data={"type": forecast_type},
                 target={"entity_id": entity_id},
                 blocking=True,
                 return_response=True,
