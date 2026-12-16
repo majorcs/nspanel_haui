@@ -129,6 +129,46 @@ def test_a_temperature_just_below_zero_is_not_drawn_negative():
     assert [_text(c) for c in _at(app, LANDSCAPE.weather_temp)] == ["0.0°C"]
 
 
+OUTSIDE = "sensor.terrace"
+
+
+def _show_outside(state, config=None):
+    return _show(
+        {"outside_temp_item": OUTSIDE, **(config or {})},
+        entities={
+            OUTSIDE: Entity(state, {"unit_of_measurement": "°C", "device_class": "temperature"})
+        },
+    )
+
+
+def test_an_outside_sensor_replaces_the_weather_temperature():
+    app, _page = _show_outside("1.94", {"temperature_decimal": True})
+    app.fire_timers()
+
+    assert (OUTSIDE, None) in app.listeners
+    assert [_text(c) for c in _at(app, LANDSCAPE.weather_temp)] == ["1.9°C"]
+    # the icon still follows the weather entity
+    assert _at(app, LANDSCAPE.weather_icon)
+
+
+def test_a_change_of_the_outside_sensor_redraws_the_temperature():
+    app, page = _show_outside("1.9")
+    app.fire_timers()
+    app.cmds.clear()
+
+    app.get_item(OUTSIDE).state = "-3.2"
+    page.callback_outside(OUTSIDE, "state", "1.9", "-3.2", {})
+
+    assert [_text(c) for c in _at(app, LANDSCAPE.weather_temp)] == ["-3°C"]
+
+
+def test_an_outside_sensor_without_a_value_shows_a_dash():
+    app, _page = _show_outside("unavailable")
+    app.fire_timers()
+
+    assert [_text(c) for c in _at(app, LANDSCAPE.weather_temp)] == ["--°C"]
+
+
 def test_four_forecast_columns_show_day_icon_and_high_low():
     app, _page = _show()
     app.fire_timers()

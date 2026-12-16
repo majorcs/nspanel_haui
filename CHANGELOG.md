@@ -18,6 +18,7 @@ commit messages follow [Conventional Commits](https://www.conventionalcommits.or
   `xstr` onto the blank page, so it needs no display firmware change
   ([Classic](docs/user/panels/backgrounds.md#classic))
 - Classic: **Temperature with one decimal** shows the current temperature to one decimal
+- Classic: **Outside temperature sensor** shows a measured temperature instead of the weather entity's
 
 ### Fixed
 

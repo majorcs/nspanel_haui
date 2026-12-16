@@ -140,7 +140,8 @@ now and a four-day forecast, with up to two entries in each top corner.
 |--------|---------|-------------|
 | **Item** | — | The weather entity for the current weather and the forecast. Optional; without one the panel shows the clock, the date and your entries. |
 | **Weather icon color** | Color | **Color** colours the icons by condition, **Monochrome** uses the text colour. |
-| **Temperature with one decimal** | Off | Show the current temperature to one decimal, such as `5.4°C`. The forecast stays in whole degrees. |
+| **Outside temperature sensor** | The weather entity | A sensor that measures the temperature outside, shown instead of the weather entity's; the icon and the forecast stay the weather entity's. While the sensor has no value the place shows `--°C`. |
+| **Temperature with one decimal** | Off | Show the current temperature to one decimal, such as `5.4°C`, whether it comes from the weather entity or the outside sensor. The forecast stays in whole degrees. |
 | **Date** | With weekday | **With weekday** writes the date out in the panel's language, such as `Tuesday, December 15, 2026`; **Device date format** uses the date format of the device. |
 | **Top left** | — | Up to 2 entries in the top left corner, each an icon and a value. |
 | **Top right** | — | Up to 2 entries in the top right corner, each an icon and a value; they fill from the right edge. |

@@ -155,6 +155,16 @@ class ClassicPage(HAUIPage):
                 section=_("Weather"),
             ),
             PageOption(
+                key="outside_temp_item",
+                kind="item",
+                domain="sensor",
+                label=_("Outside temperature sensor"),
+                description=_(
+                    "Sensor the outside temperature reads; empty reads the weather entity."
+                ),
+                section=_("Weather"),
+            ),
+            PageOption(
                 key="temperature_decimal",
                 kind="bool",
                 default=False,
@@ -207,6 +217,8 @@ class ClassicPage(HAUIPage):
 
     def prepare(self) -> None:
         self._weather_item: HAUIItem | None = None
+        # a measured outside temperature, shown instead of the weather entity's
+        self._outside_item: HAUIItem | None = None
         self._left_items: list[HAUIItem] = []
         self._right_items: list[HAUIItem] = []
         self._weather_icons_mode = "color"
@@ -233,6 +245,10 @@ class ClassicPage(HAUIPage):
         if weather_id:
             self._weather_item = self._make_item({"item": weather_id})
             self.add_item_listener(weather_id, self.callback_weather, attribute="all")
+        outside_id = self._extract_entity_id(self.option(panel, "outside_temp_item"))
+        if outside_id:
+            self._outside_item = self._make_item({"item": outside_id})
+            self.add_item_listener(outside_id, self.callback_outside)
         self._left_items = self._build_items_from_panel(panel, "left_items")
         self._right_items = self._build_items_from_panel(panel, "right_items")
         self.listen_items([*self._left_items, *self._right_items], self.render_entries)
@@ -368,6 +384,14 @@ class ClassicPage(HAUIPage):
                 temp += self._weather_item.get_item_attr("temperature_unit", "°C").lstrip("°")
             if self._weather_icons_mode != "monochrome":
                 color = self._weather_item.get_color(variant=self.theme.background_variant())
+        if self._outside_item is not None:
+            # The sensor's own reading replaces the weather entity's; while it has
+            # none, a dash says so rather than showing the forecast's value.
+            unit = self._outside_item.get_item_attr("unit_of_measurement", "°C").lstrip("°")
+            temp = self._temperature(
+                self._outside_item.get_item_state(), self._temperature_decimals
+            )
+            temp = f"{temp}{unit}" if temp else f"--°{unit}"
         self._text(layout.weather_icon, icon, FONT_HUGE, color)
         self._text(layout.weather_temp, temp, layout.weather_temp_font)
 
@@ -481,6 +505,13 @@ class ClassicPage(HAUIPage):
             with self.rec_cmd:
                 self.render_weather()
         self.request_forecast()
+
+    def callback_outside(
+        self, item: str, attribute: str, old: Any, new: Any, kwargs: dict[str, Any]
+    ) -> None:
+        if self._weather_part is None:
+            with self.rec_cmd:
+                self.render_weather()
 
     def callback_touch(self, event: HAUIEvent, component: Component) -> None:
         notification = self.app.controller["notification"]
