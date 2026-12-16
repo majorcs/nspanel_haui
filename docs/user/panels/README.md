@@ -11,7 +11,7 @@ system panels. The **Add panel** catalog groups the types under **Backgrounds**,
 
 | Group | Types | Good for |
 |-------|-------|----------|
-| [Backgrounds](backgrounds.md) | [Weather](backgrounds.md#weather), [Clock](backgrounds.md#clock), [ClockTwo](backgrounds.md#clocktwo) | A home panel or a screensaver |
+| [Backgrounds](backgrounds.md) | [Weather](backgrounds.md#weather), [Clock](backgrounds.md#clock), [ClockTwo](backgrounds.md#clocktwo), [Classic](backgrounds.md#classic) | A home panel or a screensaver |
 | [Grouping](grouping.md) | [Grid](grouping.md#grid), [Row](grouping.md#row) | Several entities at once |
 | [Entities](entities.md) | [Light](entities.md#light), [Media](entities.md#media), [Vacuum](entities.md#vacuum), [Cover](entities.md#cover), [Fan](entities.md#fan), [Climate](entities.md#climate), [Camera](entities.md#camera) | One entity in full |
 | [Tools](tools.md) | [Timer](tools.md#timer), [QR Code](tools.md#qr-code), [Alarm](tools.md#alarm), [Info](tools.md#info) | A special task |

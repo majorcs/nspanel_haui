@@ -1,12 +1,12 @@
 ---
 title: Background Panels
-description: Weather, Clock and ClockTwo — full-screen panels without header buttons
+description: Weather, Clock, ClockTwo and Classic — full-screen panels without header buttons
 ---
 
 # Background Panels
 
-Full-screen panels without header buttons that work well as the home panel or the idle panel. All
-three draw a picture as their background; the Weather and Clock panels read out the time and both
+Full-screen panels without header buttons that work well as the home panel or the idle panel. Weather,
+Clock and ClockTwo draw a picture as their background, Classic a plain theme colour; the Weather and Clock panels read out the time and both
 temperatures without any setup, and every further reading is yours to add.
 
 ## Weather
@@ -128,6 +128,29 @@ coming half hour — *ES IST FÜNF VOR HALB ZWEI* at 1:25 and *ES IST FÜNF NACH
 Without your own letter colours, the lit words take the text colour of the picture and the unlit
 letters sit a fixed small step off the page as a soft watermark, far from the time — a contrast of
 1.4:1 on a light picture and the card tone on a dark one, so every theme gets the same quiet backdrop.
+
+## Classic
+
+<img src="../../assets/screens/landscape/classic.png" alt="classic panel, landscape" width="300" height="213"> <img src="../../assets/screens/portrait/classic.png" alt="classic panel, portrait" width="142" height="213">
+
+The idle screen of the original NSPanel UI: a big clock, the date with its weekday, a line, the weather
+now and a four-day forecast, with up to two entries in each top corner.
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| **Item** | — | The weather entity for the current weather and the forecast. Optional; without one the panel shows the clock, the date and your entries. |
+| **Weather icon color** | Color | **Color** colours the icons by condition, **Monochrome** uses the text colour. |
+| **Temperature with one decimal** | Off | Show the current temperature to one decimal, such as `5.4°C`. The forecast stays in whole degrees. |
+| **Date** | With weekday | **With weekday** writes the date out in the panel's language, such as `Tuesday, December 15, 2026`; **Device date format** uses the date format of the device. |
+| **Top left** | — | Up to 2 entries in the top left corner, each an icon and a value. |
+| **Top right** | — | Up to 2 entries in the top right corner, each an icon and a value; they fill from the right edge. |
+| **Show notifications** | On | Show a bell at the top while notifications wait; a tap anywhere opens them. |
+
+The forecast shows today and the next three days, each with its weekday, an icon and the high and low
+in whole degrees; fewer days leave the remaining columns empty, and a failed update keeps the last
+forecast. The display has no widgets for this layout, so the panel draws its text straight onto the
+blank page; it needs no display firmware change. A full drawing goes out in two parts, the clock half
+first and the weather a moment later.
 
 ## Background
 

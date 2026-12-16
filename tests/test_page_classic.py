@@ -109,6 +109,26 @@ def test_the_weather_half_follows_the_clock_half():
     assert [_text(c) for c in _at(app, LANDSCAPE.weather_temp)] == ["5°C"]
 
 
+def test_the_current_temperature_can_show_one_decimal():
+    app, _page = _show({"temperature_decimal": True})
+    app.fire_timers()
+
+    assert [_text(c) for c in _at(app, LANDSCAPE.weather_temp)] == ["5.4°C"]
+    # the forecast stays in whole degrees
+    (first,) = _at(app, LANDSCAPE.days[0][2])
+    assert _text(first) == "5° / -1°"
+
+
+def test_a_temperature_just_below_zero_is_not_drawn_negative():
+    app, _page = _show(
+        {"temperature_decimal": True},
+        entities={WEATHER: Entity("cloudy", {"temperature": -0.04, "temperature_unit": "°C"})},
+    )
+    app.fire_timers()
+
+    assert [_text(c) for c in _at(app, LANDSCAPE.weather_temp)] == ["0.0°C"]
+
+
 def test_four_forecast_columns_show_day_icon_and_high_low():
     app, _page = _show()
     app.fire_timers()

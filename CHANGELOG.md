@@ -17,6 +17,7 @@ commit messages follow [Conventional Commits](https://www.conventionalcommits.or
   weekday, the weather now and a four-day forecast, with two entries in each top corner — drawn with
   `xstr` onto the blank page, so it needs no display firmware change
   ([Classic](docs/user/panels/backgrounds.md#classic))
+- Classic: **Temperature with one decimal** shows the current temperature to one decimal
 
 ### Fixed
 

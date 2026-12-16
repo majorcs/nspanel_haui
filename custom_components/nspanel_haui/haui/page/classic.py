@@ -155,6 +155,16 @@ class ClassicPage(HAUIPage):
                 section=_("Weather"),
             ),
             PageOption(
+                key="temperature_decimal",
+                kind="bool",
+                default=False,
+                label=_("Temperature with one decimal"),
+                description=_(
+                    "Current temperature to one decimal; the forecast stays in whole degrees."
+                ),
+                section=_("Weather"),
+            ),
+            PageOption(
                 key="date_style",
                 kind="select",
                 default="long",
@@ -200,6 +210,7 @@ class ClassicPage(HAUIPage):
         self._left_items: list[HAUIItem] = []
         self._right_items: list[HAUIItem] = []
         self._weather_icons_mode = "color"
+        self._temperature_decimals = 0
         self._date_style = "long"
         self._show_notifications = True
         # token of the forecast request whose answer may draw
@@ -215,6 +226,7 @@ class ClassicPage(HAUIPage):
         self.app.subscribe_tick("minute", self.callback_update_time)
         self.app.subscribe_tick("hour", self.callback_update_hour)
         self._weather_icons_mode = self.option(panel, "weather_icons")
+        self._temperature_decimals = 1 if self.option(panel, "temperature_decimal") else 0
         self._date_style = self.option(panel, "date_style")
         self._show_notifications = self.option(panel, "show_notifications")
         weather_id = self._extract_entity_id(self.option(panel, "item"))
@@ -349,7 +361,9 @@ class ClassicPage(HAUIPage):
         color = None
         if self._weather_item is not None:
             icon = self._weather_item.get_icon()
-            temp = self._temperature(self._weather_item.get_item_attr("temperature"))
+            temp = self._temperature(
+                self._weather_item.get_item_attr("temperature"), self._temperature_decimals
+            )
             if temp:
                 temp += self._weather_item.get_item_attr("temperature_unit", "°C").lstrip("°")
             if self._weather_icons_mode != "monochrome":
@@ -376,10 +390,11 @@ class ClassicPage(HAUIPage):
             self._text(icon_rect, icon, FONT_ICON, color)
             self._text(temp_rect, temps, FONT_SMALL)
 
-    def _temperature(self, value: Any) -> str:
-        """A temperature as the forecast shows it: whole degrees, ``°`` without the unit."""
+    def _temperature(self, value: Any, decimals: int = 0) -> str:
+        """A temperature rounded to *decimals*, ``°`` without the unit; the forecast uses 0."""
         try:
-            return f"{round(float(value)):d}°"
+            # "z" turns a rounded -0.0 into 0.0
+            return f"{float(value):z.{decimals}f}°"
         except TypeError, ValueError:
             return ""
 
